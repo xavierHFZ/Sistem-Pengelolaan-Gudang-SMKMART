@@ -1713,7 +1713,6 @@ def scanner_barang():
     print("\n==========================================================================")
     print("                         BARCODE SCANNER MODE                             ")
     print("==========================================================================")
-    tampilkan_tabel_grouped_barcode(judul="DAFTAR BARANG DENGAN BARCODE")
     print("Scan barcode produk untuk menambah satu unit ke keranjang. Masukkan 0 untuk keluar.")
     while True:
         barcode_input = input("\nSCAN BARCODE: ").strip()
