@@ -528,42 +528,6 @@ def tampilkan_tabel_grouped(items=None, judul="DAFTAR BARANG", ukuran_halaman=10
     tampilkan_halaman_items(items, judul=judul, ukuran_halaman=ukuran_halaman)
 
 
-def tampilkan_tabel_grouped_barcode(items=None, judul="DAFTAR BARANG"):
-    muat_data()
-    if items is None:
-        items = get_flat_items()
-    else:
-        items = [(nama, detail) for nama, detail in items if detail.get("status", "aktif") == "aktif"]
-    items = [
-        (nama, detail)
-        for nama, detail in items
-        if str(detail.get("barcode", "0") or "0").strip() not in {"", "0"}
-    ]
-    if not items:
-        print("\n[!] Tidak ada barang aktif dengan barcode yang terdaftar.")
-        return
-    print("\n==========================================================================")
-    print(f"                         {judul}")
-    print("==========================================================================")
-    for kid in sorted(kategori_by_id.keys()):
-        kat_items = [(nama, detail) for nama, detail in items if id_ke_kategori(detail["id"]) == kid]
-        if not kat_items:
-            continue
-        kat_items.sort(key=lambda x: str(x[1]["barcode"]).strip())
-        print(f"\nKategori: {kategori_by_id[kid]} (Barcode: {kid}, Range: {kid*100+1}-{kid*100+99})")
-        print("--------------------------------------------------------------------------")
-        print(f"{'Barcode':<16} {'Nama Barang':<30} {'Stok':<8} {'Batas Restock':<14} {'Harga':<12}")
-        print("--------------------------------------------------------------------------")
-        for nama, detail in kat_items:
-            harga_fmt = f"Rp{detail['harga']:,.0f}".replace(",", ".")
-            batas_restock = detail.get("batas_restock", 5)
-            barcode = str(detail["barcode"]).strip()
-            print(f"{barcode:<16} {nama:<30} {detail['stok']:<8} {batas_restock:<14} {harga_fmt:<12}")
-            if detail["stok"] < batas_restock:
-                print(f"     --> [!] Peringatan: Stok {nama} tersisa {detail['stok']} (batas restock: {batas_restock}). Segera restock!")
-    print("\n==========================================================================")
-
-
 def cari_barang_linear(data_barang):
     muat_data()
     if not data_barang:
@@ -2019,7 +1983,7 @@ def hapus_item_keranjang_ui():
 
 def tambah_barang_keranjang_ui():
     print("\nPilih cara menambahkan barang:")
-    print("1. Masukkan ID barang")
+    print("1. Masukkan ID / Barcode barang")
     print("2. Scan barcode")
     jenis_pemasukkan = input("Masukkan pilihan (1-2): ").strip()
 
@@ -2041,26 +2005,41 @@ def tambah_barang_keranjang_ui():
     while True:
         bersihkan_layar()
         tampilkan_tabel_grouped(judul="PILIH BARANG UNTUK DIBELI")
+        print("Ketik ID (angka) atau scan/tulis barcode barang.")
         print("0. Batal")
-        id_raw = input("Masukkan ID barang yang ingin dibeli: ").strip()
-        if id_raw == "0":
+        kode_raw = input("Masukkan ID atau Barcode barang yang ingin dibeli: ").strip()
+        if kode_raw == "0":
             return
-        try:
-            id_input = int(id_raw)
-        except ValueError:
-            print("\n[!] Error: Masukkan angka yang valid!")
+        if not kode_raw:
+            print("\n[!] ID atau barcode tidak boleh kosong!")
             tekan_enter_kembali("\nTekan Enter untuk coba lagi...")
             continue
 
+        # Cari berdasarkan barcode terlebih dahulu (barcode bisa berupa angka atau teks)
         for nama, detail in data_barang.items():
-            if detail.get("status", "aktif") == "aktif" and detail["id"] == id_input:
+            if (detail.get("status", "aktif") == "aktif"
+                    and detail.get("barcode", "") == kode_raw):
                 target_nama = nama
                 break
+
+        # Jika tidak ditemukan lewat barcode, coba sebagai ID barang (angka)
+        if target_nama is None:
+            try:
+                id_input = int(kode_raw)
+            except ValueError:
+                print("\n[!] ID atau barcode tidak ditemukan. Masukkan ID (angka) atau barcode barang yang aktif.")
+                tekan_enter_kembali("\nTekan Enter untuk coba lagi...")
+                continue
+
+            for nama, detail in data_barang.items():
+                if detail.get("status", "aktif") == "aktif" and detail["id"] == id_input:
+                    target_nama = nama
+                    break
 
         if target_nama is not None:
             break
 
-        print("\n[!] ID barang tidak ditemukan atau barang sudah terhapus.")
+        print("\n[!] ID atau barcode barang tidak ditemukan atau barang sudah terhapus.")
         tekan_enter_kembali("\nTekan Enter untuk coba lagi...")
 
     stok_tersedia = data_barang[target_nama]["stok"]
