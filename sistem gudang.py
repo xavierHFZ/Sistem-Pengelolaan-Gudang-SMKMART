@@ -87,7 +87,7 @@ def baca_tombol_navigasi(prompt_teks="[n] Next | [p] Prev | [s/0/Enter] Lanjut: 
             return ""
         print(ch if ch.isprintable() else "")
         return ch.lower()
-    except Exception:
+    except (OSError, AttributeError):
         return input().strip().lower()
 
 
@@ -2567,7 +2567,7 @@ def menu_ekspor_excel():
                 ekspor_stok_excel()
             except (EOFError, KeyboardInterrupt):
                 print("\n[!] Ekspor dibatalkan.")
-            except Exception as error:
+            except (OSError, PermissionError, ImportError, ValueError) as error:
                 print(f"\n[!] Gagal membuat berkas Excel: {error}")
             tekan_enter_kembali("\nTekan Enter untuk kembali...")
         elif pilihan == "2":
@@ -2575,7 +2575,7 @@ def menu_ekspor_excel():
                 ekspor_penjualan_excel()
             except (EOFError, KeyboardInterrupt):
                 print("\n[!] Ekspor dibatalkan.")
-            except Exception as error:
+            except (OSError, PermissionError, ImportError, ValueError) as error:
                 print(f"\n[!] Gagal membuat berkas Excel: {error}")
             tekan_enter_kembali("\nTekan Enter untuk kembali...")
         else:
