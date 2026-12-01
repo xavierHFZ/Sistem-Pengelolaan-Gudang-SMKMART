@@ -5,7 +5,7 @@ dependensi di requirements.txt, kemampuan membuat berkas Excel, akses tulis,
 akun pengguna, serta integritas berkas data.
 
 Jalankan dari venv:
-    .venv\\Scripts\\python.exe cek_lingkungan.py
+    .venv\\Scripts\\python.exe scripts\\cek_lingkungan.py
 
 Atau cukup klik cek.bat. Gunakan --ringkas untuk keluaran satu baris
 (dipakai run.bat untuk pemeriksaan cepat).
@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIREMENTS_FILE = os.path.join(BASE_DIR, "requirements.txt")
 MIN_PYTHON = (3, 9)
 RINGKAS = "--ringkas" in sys.argv
@@ -253,9 +253,32 @@ def cek_akun():
 
 
 def cek_berkas_data():
-    opsional = ["data.txt", "kategori.txt", "batch_stok.txt", "riwayat_transaksi.txt"]
+    opsional = ["data.txt", "kategori.txt", "batch_stok.txt", "riwayat_transaksi.txt", "alur_stok.txt"]
     ada = sum(1 for nama in opsional if os.path.exists(os.path.join(BASE_DIR, nama)))
     catat("Berkas data", True, f"{ada}/{len(opsional)} tersedia (dibuat otomatis bila kosong)")
+
+
+def cek_backup():
+    folder = os.path.join(BASE_DIR, "backup")
+    try:
+        os.makedirs(folder, exist_ok=True)
+        uji = os.path.join(folder, ".uji_backup.tmp")
+        with open(uji, "w", encoding="utf-8") as file:
+            file.write("uji")
+        os.remove(uji)
+    except OSError as error:
+        catat(
+            "Folder backup",
+            False,
+            str(error),
+            "Pastikan folder proyek bisa ditulis agar backup otomatis berjalan.",
+        )
+        return
+    try:
+        jumlah = sum(1 for nama in os.listdir(folder) if nama.endswith(".bak"))
+    except OSError:
+        jumlah = 0
+    catat("Folder backup", True, f"{jumlah} berkas .bak tersedia")
 
 
 def main():
@@ -267,6 +290,7 @@ def main():
     cek_akses_tulis()
     cek_akun()
     cek_berkas_data()
+    cek_backup()
     cek_integritas_data()
 
     gagal = [item for item in hasil if not item["ok"]]

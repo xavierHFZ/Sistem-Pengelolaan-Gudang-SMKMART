@@ -2,7 +2,7 @@
 
 Jalankan setiap kali menambah modul pihak ketiga:
 
-    python update_requirements.py
+    python scripts/update_requirements.py
 
 Skrip ini:
 - memindai semua berkas .py di folder proyek (mengabaikan .venv, venv,
@@ -18,7 +18,7 @@ import ast
 import os
 import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIREMENTS_FILE = os.path.join(BASE_DIR, "requirements.txt")
 DILEWATI = {".venv", "venv", "env", "__pycache__", "exports", ".git", ".idea", ".vscode"}
 
@@ -149,7 +149,7 @@ def tulis_requirements(daftar_paket):
         "#     pip install -r requirements.txt",
         "#",
         "# Setelah menambah modul baru di kode, perbarui daftar ini dengan:",
-        "#     python update_requirements.py",
+        "#     python scripts/update_requirements.py",
         "#",
         "# Modul pustaka standar Python tidak perlu dicantumkan di sini.",
         "# ===========================================================================",

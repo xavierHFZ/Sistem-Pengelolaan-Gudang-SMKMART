@@ -62,7 +62,7 @@ rem ---------------------------------------------------------------
 rem 3. Selaraskan requirements.txt dengan import di kode
 rem ---------------------------------------------------------------
 echo [3/5] Memperbarui requirements.txt dari import di kode ...
-"%VENV_PY%" update_requirements.py
+"%VENV_PY%" scripts\update_requirements.py
 if errorlevel 1 (
     echo [X] Gagal memperbarui requirements.txt.
     goto :selesai_gagal
@@ -88,7 +88,7 @@ rem ---------------------------------------------------------------
 rem 5. Verifikasi nyata di dalam venv
 rem ---------------------------------------------------------------
 echo [5/5] Memverifikasi lingkungan ...
-"%VENV_PY%" cek_lingkungan.py
+"%VENV_PY%" scripts\cek_lingkungan.py
 if errorlevel 1 (
     echo.
     echo [X] Verifikasi menemukan masalah. Perbaiki sesuai saran di atas.

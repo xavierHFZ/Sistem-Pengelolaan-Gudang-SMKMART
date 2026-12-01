@@ -15,7 +15,7 @@ if not exist ".venv\Scripts\python.exe" (
     )
 )
 
-".venv\Scripts\python.exe" cek_lingkungan.py --ringkas >nul 2>nul
+".venv\Scripts\python.exe" scripts\cek_lingkungan.py --ringkas >nul 2>nul
 if errorlevel 1 (
     echo [i] Lingkungan belum lengkap, memperbaiki otomatis...
     echo.

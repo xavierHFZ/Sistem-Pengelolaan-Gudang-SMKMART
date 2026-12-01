@@ -5,7 +5,7 @@
 #     pip install -r requirements.txt
 #
 # Setelah menambah modul baru di kode, perbarui daftar ini dengan:
-#     python update_requirements.py
+#     python scripts/update_requirements.py
 #
 # Modul pustaka standar Python tidak perlu dicantumkan di sini.
 # ===========================================================================

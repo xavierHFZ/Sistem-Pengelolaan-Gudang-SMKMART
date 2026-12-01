@@ -11,3 +11,11 @@ __pycache__/
 exports/
 ~$*.xlsx
 *.tmp
+
+# Cadangan berkas data
+*.bak
+
+# Cache alat pengembangan
+.ruff_cache/
+.ruff-cache/
+.ruff-tools/

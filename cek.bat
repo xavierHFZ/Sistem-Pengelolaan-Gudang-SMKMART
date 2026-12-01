@@ -12,7 +12,7 @@ if not exist ".venv\Scripts\python.exe" (
     call setup.bat --auto
     set "KODE=!ERRORLEVEL!"
 ) else (
-    ".venv\Scripts\python.exe" cek_lingkungan.py
+    ".venv\Scripts\python.exe" scripts\cek_lingkungan.py
     set "KODE=!ERRORLEVEL!"
 )
 
