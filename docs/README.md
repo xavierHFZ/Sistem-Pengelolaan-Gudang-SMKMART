@@ -39,13 +39,16 @@ Masukkan `0` pada kolom username untuk keluar dari layar login. Akun dan peran p
 ### Gudang
 
 - Menambah barang baru dan mencatat jumlah, harga jual, harga beli/modal, serta batas minimum stok.
-- Melakukan restok; setiap restok mencatat harga beli per unit sebagai batch FIFO baru.
+- Melakukan restok; setiap restok mencatat harga beli per unit dan tanggal kadaluarsa sebagai batch FIFO baru.
 - Menambah atau mengurangi stok lewat menu Ubah Stok dengan alasan yang tercatat.
 - Menelusuri alur pergerakan stok dan mengecek stok pada tanggal tertentu.
+- Mendapat peringatan stok menipis dan peringatan kadaluarsa pada daftar barang.
 - Mengubah atau menghapus barang, mengelola barcode, dan memulihkan barang dari Recycle Bin.
 - Melihat riwayat perubahan stok, ringkasan penjualan, dan laporan Excel.
 
 Saat menambah barang, pilih **1. Pakai barcode** atau **2. Tanpa barcode**. Saat mengubah barang, pilih untuk memasukkan barcode baru, menghapus barcode, atau mempertahankan barcode yang sudah ada.
+
+Tanggal kadaluarsa diisi saat barang masuk (barang baru, restok, atau tambah stok) dengan format `YYYY-MM-DD`. Daftar barang menampilkan peringatan kadaluarsa untuk batch yang sudah lewat tanggal atau akan kadaluarsa dalam 30 hari. Jika peringatan stok menipis juga aktif, peringatan kadaluarsa ditampilkan tepat di bawahnya.
 
 ### Kasir
 
@@ -180,9 +183,11 @@ Nilai barcode `0` berarti barang tidak memakai barcode. Kolom barcode kosong dar
 Format dua berkas FIFO dan modal:
 
 ```text
-batch_stok.txt: ID,Urutan,TanggalMasuk,SisaJumlah,ModalPerUnit
+batch_stok.txt: ID,Urutan,TanggalMasuk,SisaJumlah,ModalPerUnit,TanggalKadaluarsa
 Harga asli.txt: ID,Urutan,HargaModal
 ```
+
+`TanggalKadaluarsa` memakai format `YYYY-MM-DD` dan boleh kosong jika barang tidak memiliki masa kadaluarsa. Berkas format lama lima kolom tetap dapat dibaca; kolom kadaluarsa dianggap kosong.
 
 Jika `batch_stok.txt` belum ada, aplikasi membuat batch pembuka dari stok dan harga beli di `data.txt`. Berkas lama yang tidak memiliki harga beli dapat menghasilkan laba yang belum lengkap.
 

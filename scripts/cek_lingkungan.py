@@ -201,7 +201,7 @@ def cek_integritas_data():
     aturan = {
         "data.txt": {4, 5, 6, 7, 8},
         "kategori.txt": {2},
-        "batch_stok.txt": {5},
+        "batch_stok.txt": {5, 6},
     }
     for nama, panjang_valid in aturan.items():
         rusak, total = hitung_baris_rusak(nama, panjang_valid)
