@@ -1141,10 +1141,16 @@ def format_kartu_transaksi(trx, nomor, total, judul):
         f" Tanggal      : {trx['waktu']:%Y-%m-%d %H:%M}",
         f" Kasir        : {trx['kasir'] or '-'}",
         f" Metode       : {trx['metode'] or '-'}",
+    ]
+    if trx.get("bank"):
+        baris.append(f" Bank Debit   : {trx['bank']}")
+    if trx.get("kartu"):
+        baris.append(f" Kartu Debit  : {trx['kartu']}")
+    baris.extend([
         tipis,
         f" {'ID':<5} {'Nama Barang':<34} {'Qty':>4} {'Harga':>10} {'Subtotal':>12}",
         tipis,
-    ]
+    ])
     if trx["items"]:
         for item in trx["items"]:
             id_tampil = f"[{item['id']}]" if item["id"] is not None else "[-]"
@@ -2824,6 +2830,8 @@ def checkout():
         cetak("\n[!] Metode pembayaran tidak valid.")
         return
 
+    bank_debit = ""
+    nomor_kartu_debit = ""
     if metode == "Cash":
         try:
             uang_dibayarkan = int(input("\nMasukkan jumlah uang yang dibayarkan: Rp"))
@@ -2834,6 +2842,25 @@ def checkout():
         except ValueError:
             cetak("\n[!] Input nominal uang tidak valid!")
             return
+    elif metode == "Debit":
+        uang_dibayarkan = total_harga
+        kembalian = 0
+        bank_debit = input("\nMasukkan nama bank (contoh: BRI, BCA, Mandiri): ").strip()
+        if not bank_debit:
+            cetak("\n[!] Nama bank tidak boleh kosong! Pembatalan checkout.")
+            return
+        while True:
+            nomor_kartu_debit = (
+                input("Masukkan nomor kartu debit: ").strip().replace(" ", "").replace("-", "")
+            )
+            if not nomor_kartu_debit.isdigit():
+                cetak("[!] Nomor kartu debit hanya boleh berisi angka. Coba lagi.")
+                continue
+            if not 16 <= len(nomor_kartu_debit) <= 19:
+                cetak("[!] Nomor kartu debit harus terdiri dari 16-19 digit. Coba lagi.")
+                continue
+            break
+        cetak(f"\n[V] Pembayaran via Debit {bank_debit} sebesar {total_fmt}.")
     else:
         uang_dibayarkan = total_harga
         kembalian = 0
@@ -2857,6 +2884,9 @@ def checkout():
     log_transaksi += f"Tanggal      : {waktu_str}\n"
     log_transaksi += f"Kasir        : {current_user}\n"
     log_transaksi += f"Metode       : {metode}\n"
+    if metode == "Debit":
+        log_transaksi += f"Bank Debit   : {bank_debit}\n"
+        log_transaksi += f"Kartu Debit  : {nomor_kartu_debit}\n"
     log_transaksi += "----------------------------------------\n"
     for item in keranjang:
         subtotal = item["jumlah"] * item["harga"]
@@ -2920,6 +2950,9 @@ def checkout():
     cetak(f" Tanggal      : {waktu_str}")
     cetak(f" Kasir        : {current_user}")
     cetak(f" Metode       : {metode}")
+    if metode == "Debit":
+        cetak(f" Bank Debit   : {bank_debit}")
+        cetak(f" Kartu Debit  : {nomor_kartu_debit}")
     cetak("--------------------------------------------------------------------------")
     cetak(f" {'ID':<6} {'Nama Barang':<32} {'Jumlah':>6} {'Harga':>10} {'Subtotal':>12}")
     cetak("--------------------------------------------------------------------------")
@@ -3522,6 +3555,8 @@ def baca_transaksi_untuk_ekspor():
         id_match = re.search(r"ID Transaksi\s*:\s*(\S+)", blok)
         kasir_match = re.search(r"Kasir\s*:\s*(.+)", blok)
         metode_match = re.search(r"Metode\s*:\s*(.+)", blok)
+        bank_match = re.search(r"Bank Debit\s*:\s*(.+)", blok)
+        kartu_match = re.search(r"Kartu Debit\s*:\s*(.+)", blok)
 
         items = []
         for baris in blok.splitlines():
@@ -3548,6 +3583,8 @@ def baca_transaksi_untuk_ekspor():
             "id": id_match.group(1).strip() if id_match else "",
             "kasir": kasir_match.group(1).strip() if kasir_match else "",
             "metode": metode_match.group(1).strip() if metode_match else "",
+            "bank": bank_match.group(1).strip() if bank_match else "",
+            "kartu": kartu_match.group(1).strip() if kartu_match else "",
             "total": total,
             "dibayar": int(dibayar_match.group(1).replace(".", "")) if dibayar_match else None,
             "kembalian": int(kembali_match.group(1).replace(".", "")) if kembali_match else None,
@@ -3591,27 +3628,29 @@ def ekspor_penjualan_excel():
 
     ws = wb.active
     ws.title = "Transaksi"
-    _tulis_header(ws, ["Tanggal & Jam", "ID Transaksi", "Kasir", "Metode", "Total", "Modal FIFO", "Laba", "Jumlah Item"], ox)
+    _tulis_header(ws, ["Tanggal & Jam", "ID Transaksi", "Kasir", "Metode", "Bank Debit", "Kartu Debit", "Total", "Modal FIFO", "Laba", "Jumlah Item"], ox)
     for baris, trx in enumerate(transaksi, start=2):
         sel_waktu = ws.cell(row=baris, column=1, value=trx["waktu"])
         sel_waktu.number_format = "yyyy-mm-dd hh:mm"
         ws.cell(row=baris, column=2, value=trx["id"])
         ws.cell(row=baris, column=3, value=trx["kasir"])
         ws.cell(row=baris, column=4, value=trx["metode"])
-        _format_uang(ws.cell(row=baris, column=5, value=trx["total"]))
-        _format_uang(ws.cell(row=baris, column=6, value=trx["modal"]))
-        _format_uang(ws.cell(row=baris, column=7, value=trx["laba"]))
-        ws.cell(row=baris, column=8, value=sum(item["qty"] for item in trx["items"]))
-    _atur_lebar(ws, [18, 22, 16, 12, 16, 16, 16, 12], ox)
-    ws.auto_filter.ref = f"A1:H{ws.max_row}"
+        ws.cell(row=baris, column=5, value=trx.get("bank", ""))
+        ws.cell(row=baris, column=6, value=trx.get("kartu", ""))
+        _format_uang(ws.cell(row=baris, column=7, value=trx["total"]))
+        _format_uang(ws.cell(row=baris, column=8, value=trx["modal"]))
+        _format_uang(ws.cell(row=baris, column=9, value=trx["laba"]))
+        ws.cell(row=baris, column=10, value=sum(item["qty"] for item in trx["items"]))
+    _atur_lebar(ws, [18, 22, 16, 12, 16, 22, 16, 16, 16, 12], ox)
+    ws.auto_filter.ref = f"A1:J{ws.max_row}"
 
     baris_total = ws.max_row + 1
     ws.cell(row=baris_total, column=4, value="TOTAL").font = ox["Font"](bold=True)
-    for kolom in (5, 6, 7, 8):
+    for kolom in (7, 8, 9, 10):
         huruf = ox["get_column_letter"](kolom)
         sel = ws.cell(row=baris_total, column=kolom, value=f"=SUM({huruf}2:{huruf}{baris_total - 1})")
         sel.font = ox["Font"](bold=True)
-        if kolom in (5, 6, 7):
+        if kolom in (7, 8, 9):
             _format_uang(sel)
 
     rekap_barang = {}
