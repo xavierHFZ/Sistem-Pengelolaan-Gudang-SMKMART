@@ -27,3 +27,4 @@
 - | KOREKSI | Restok Pocket puh +2 seharusnya Total Stok: 3 (1 + 2), bukan 2
 - | KOREKSI | Restok milo +12 seharusnya Total Stok: 56 (44 + 12), bukan 43
 - | KOREKSI | Restok FIFO indomilk +12 @ Rp4.000 tidak tercatat di batch_stok.txt; stok indomilk sekarang 20 sesuai batch
+2026-12-05 11:50:57 | JUAL | Transaksi SMK001 | 1 jenis barang | Total: Rp3.500

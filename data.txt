@@ -1,4 +1,4 @@
-101,Indomie Goreng,35,3500,aktif,5,,0
+101,Indomie Goreng,34,3500,aktif,5,,0
 102,Mie Sedaap Soto,40,3300,aktif,5,,0
 103,Roti Tawar Sari Roti,20,15000,aktif,5,,0
 104,Biskuit Roma Kelapa,40,8000,aktif,5,,0

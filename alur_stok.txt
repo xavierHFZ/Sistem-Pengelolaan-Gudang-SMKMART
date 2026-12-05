@@ -104,3 +104,4 @@
 603,2026-11-30 17:58:06,SALDO_AWAL,20,0,20,Saldo Awal,Stok tercatat saat alur stok mulai
 604,2026-11-30 17:58:06,SALDO_AWAL,12,0,12,Saldo Awal,Stok tercatat saat alur stok mulai
 605,2026-11-30 17:58:06,SALDO_AWAL,1,0,1,Saldo Awal,Stok tercatat saat alur stok mulai
+101,2026-12-05 11:50:57,KELUAR,1,35,34,Penjualan,Transaksi SMK001

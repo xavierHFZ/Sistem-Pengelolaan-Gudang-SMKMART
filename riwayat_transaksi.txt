@@ -313,3 +313,21 @@ Rincian modal FIFO:
 - ID 521, batch 1: 20 x Rp29.000 = Rp580.000
 - ID 521, batch 2: 3 x Rp10.000 = Rp30.000
 ----------------------------------------
+=== TRANSAKSI ===
+ID Transaksi : SMK00120261205115039
+Tanggal      : 2026-12-05 11:50
+Kasir        : Xavier
+Metode       : Cash
+----------------------------------------
+- [101] Indomie Goreng                 x1   = Rp3.500
+----------------------------------------
+TOTAL        : Rp3.500
+Dibayar      : Rp4.000
+Kembalian    : Rp500
+Modal FIFO   : Rp2.800
+Laba         : Rp700
+----------------------------------------
+Rincian modal FIFO:
+- ID 101, batch 1: 1 x Rp2.800 = Rp2.800
+----------------------------------------
+
