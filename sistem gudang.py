@@ -3836,25 +3836,22 @@ def menu_ekspor_excel():
         pilihan = input("Masukkan pilihan (0-2): ").strip()
         if pilihan == "0":
             return
-        if pilihan == "1":
-            try:
-                ekspor_stok_excel()
-            except (EOFError, KeyboardInterrupt):
-                cetak("\n[!] Ekspor dibatalkan.")
-            except (OSError, PermissionError, ImportError, ValueError) as error:
-                cetak(f"\n[!] Gagal membuat berkas Excel: {error}")
-            tekan_enter_kembali("\nTekan Enter untuk kembali...")
-        elif pilihan == "2":
-            try:
-                ekspor_penjualan_excel()
-            except (EOFError, KeyboardInterrupt):
-                cetak("\n[!] Ekspor dibatalkan.")
-            except (OSError, PermissionError, ImportError, ValueError) as error:
-                cetak(f"\n[!] Gagal membuat berkas Excel: {error}")
-            tekan_enter_kembali("\nTekan Enter untuk kembali...")
-        else:
+        ekspor = {
+            "1": ekspor_stok_excel,
+            "2": ekspor_penjualan_excel,
+        }.get(pilihan)
+        if ekspor is None:
             cetak("\n[!] Pilihan tidak valid.")
             tekan_enter_kembali("\nTekan Enter untuk kembali...")
+            continue
+
+        try:
+            ekspor()
+        except (EOFError, KeyboardInterrupt):
+            cetak("\n[!] Ekspor dibatalkan.")
+        except (OSError, PermissionError, ImportError, ValueError) as error:
+            cetak(f"\n[!] Gagal membuat berkas Excel: {error}")
+        tekan_enter_kembali("\nTekan Enter untuk kembali...")
 
 
 def main():
